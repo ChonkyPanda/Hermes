@@ -7,12 +7,14 @@
 
 int tun_alloc(char *dev)
 {
+    // interface request
     struct ifreq ifr;
 
+    // file descriptor
     int fd, err;
 
-    if (( fd = open("/dev/net/tap", O_RDWR)) < 0 ) {
-        print_error("Cannot open TUN/TAP dev, /dev/net/tap");
+    if (( fd = open("/dev/net/tun", O_RDWR)) < 0 ) {
+        print_error("Cannot open TUN/TAP device, at /dev/net/tap");
         exit(1);
     }
 
@@ -28,10 +30,9 @@ int tun_alloc(char *dev)
                      // creates a point-to-point link  
 
     /* Flags: IFF_TUN   - TUN device (no Ethernet headers)
-     *        IFF_TAP   - TAP device
-     *
-     *        IFF_NO_PI - Do not provide packet information
-     */
+    *         IFF_TAP   - TAP device
+    *         IFF_NO_PI - Do not provide packet information
+    */
 
     ifr.ifr_flags = IFF_TAP | IFF_NO_PI;
 
@@ -39,6 +40,7 @@ int tun_alloc(char *dev)
         strncpy(ifr.ifr_name, dev, IFNAMSIZ);
     }
 
+    // create interface, attach it to fd
     if ((err = ioctl(fd, TUNSETIFF, (void *) &ifr)) < 0 ) {
         print_error("ERR: Could not ioctl tun: %s\n", strerror(errno));
         close(fd);
